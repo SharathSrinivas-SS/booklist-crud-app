@@ -1,0 +1,25 @@
+
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;          /* full screen height */
+  display: flex;
+  align-items: center;        /* vertical center */
+  justify-content: center;    /* horizontal center */
+  flex-direction: row;
+}
+
+.center-container{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;      /* horizontal center */
+  justify-content: center;  /* vertical center */
+  gap: 20px;
+}
+.my-box{
+  border-block: 3px darkmagenta;
+}

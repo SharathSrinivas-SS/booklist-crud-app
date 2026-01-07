@@ -1,6 +1,7 @@
 require 'sinatra'
 require 'sinatra/namespace'
 require 'mongoid'
+require 'json'
 
 #DB setup
 Mongoid.load! 'mongoid.config'
@@ -38,6 +39,17 @@ class BookSerializer
     data
   end
 end
+
+before do
+  response.headers['Access-Control-Allow-Origin'] = '*'
+  response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
+  response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS'
+end
+
+options "*" do
+  200
+end
+
 
 get '/' do
   "welcome to booklist"
@@ -80,7 +92,7 @@ namespace '/api/v1' do
   post '/books' do
     book = Book.new(json_params)
     if book.save
-      response.headers['Location'] = "#{base_url}api/v1/books/#{book.id}"
+      response.headers['Location'] = "#{base_url}/api/v1/books/#{book.id}"
       status 201
     else
       status 422
@@ -90,8 +102,8 @@ namespace '/api/v1' do
 
   patch '/books/:id' do |id|
     book = Book.where(id: id).first
-    halt(400, {message: 'Book not found'}.to_json) unless book
-    if book.update_attributes(json_params)
+    halt(404, {message: 'Book not found'}.to_json) unless book
+    if book.update(json_params)
       BookSerializer.new(book).to_json
     else
       status 422
@@ -104,5 +116,4 @@ namespace '/api/v1' do
     book.destroy if book
     status 204
   end
-
 end
